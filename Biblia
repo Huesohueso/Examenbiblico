@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Certificación: Antiguo Testamento</title>
+    <style>
+        :root {
+            --primary: #2c3e50; /* Azul Profundo */
+            --gold: #c5a059;    /* Dorado */
+            --light-bg: #f4f7f6;
+            --white: #ffffff;
+            --text: #2c3e50;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--light-bg);
+            color: var(--text);
+            margin: 0;
+            padding: 0;
+        }
+
+        header {
+            background: var(--primary);
+            color: var(--white);
+            padding: 2.5rem 1rem;
+            text-align: center;
+            border-bottom: 5px solid var(--gold);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        h1 { 
+            margin: 0; 
+            text-transform: uppercase; 
+            letter-spacing: 3px;
+            font-size: 2.2rem;
+        }
+
+        .quote {
+            margin-top: 15px;
+            font-style: italic;
+            color: var(--gold);
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 3rem auto;
+            background: var(--white);
+            padding: 3rem;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .section { display: none; }
+        .active { display: block; animation: fadeIn 0.4s ease-out; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #eee;
+        }
+
+        .cat-badge {
+            background: var(--gold);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+
+        .question-text {
+            font-size: 1.6rem;
+            font-weight: 600;
+            margin-bottom: 30px;
+            color: var(--primary);
+        }
+
+        .options-grid { display: grid; gap: 15px; }
+
+        .option-card {
+            padding: 20px;
+            border: 2px solid #e0e6ed;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            transition: all 0.2s ease;
+            font-weight: 500;
+        }
+
+        .option-card:hover {
+            border-color: var(--gold);
+            background-color: #fcf9f2;
+        }
+
+        .option-card.selected {
+            background-color: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            padding-top: 20px;
+        }
+
+        button.btn {
+            padding: 12px 35px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            text-transform: uppercase;
+        }
+
+        .btn-next { background: var(--primary); color: white; }
+        .btn-next:hover { background: #1a252f; }
+        .btn-prev { background: #e0e6ed; color: var(--primary); }
+        .btn-start { background: var(--gold); color: white; width: 100%; font-size: 1.3rem; }
+
+        .final-score {
+            font-size: 4.5rem;
+            color: var(--primary);
+            text-align: center;
+            margin: 20px 0;
+            font-weight: 800;
+        }
+
+        .result-detail {
+            border-left: 4px solid #eee;
+            padding-left: 20px;
+            margin-bottom: 25px;
+        }
+
+        .text-correct { color: #27ae60; font-weight: bold; }
+        .text-wrong { color: #e74c3c; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Antiguo Testamento</h1>
+    <div class="quote">"Escudriñad las Escrituras... porque ellas son las que dan testimonio de mí." <br> <strong>Juan 5:39</strong></div>
+</header>
+
+<div class="container">
+    <div id="inicio" class="section active">
+        <h2 style="text-align: center;">Evaluación de Liderazgo Bíblico</h2>
+        <p style="text-align: center; color: #666; font-size: 1.1rem;">Bienvenido. Este examen consta de 20 preguntas seleccionadas aleatoriamente para evaluar su conocimiento profundo de la Palabra de Dios.</p>
+        <div style="text-align: center; margin-top: 40px;">
+            <button class="btn btn-start" onclick="startExam()">Comenzar Evaluación</button>
+        </div>
+    </div>
+
+    <div id="examen" class="section">
+        <div class="progress-info">
+            <span id="q-count" style="font-weight: bold; color: var(--gold);">Pregunta 1 de 20</span>
+            <span id="q-cat" class="cat-badge">Categoría</span>
+        </div>
+        <div id="quiz-box"></div>
+        <div class="controls">
+            <button class="btn btn-prev" id="prev-btn" onclick="prev()">Anterior</button>
+            <button class="btn btn-next" id="next-btn" onclick="next()">Siguiente</button>
+            <button class="btn btn-next" id="finish-btn" style="display:none;" onclick="finish()">Finalizar</button>
+        </div>
+    </div>
+
+    <div id="resultados" class="section">
+        <h2 style="text-align: center;">Resultado Obtenido</h2>
+        <div class="final-score" id="score-text">0 / 20</div>
+        <div id="summary"></div>
+        <button class="btn btn-start" style="margin-top: 30px;" onclick="location.reload()">Reiniciar Examen</button>
+    </div>
+</div>
+
+<script>
+    // --- PEGA AQUÍ EL BANCO DE PREGUNTAS ---
+    const questionBank = [    // --- PENTATEUCO (1-25) ---
+    { texto: "¿En qué día creó Dios al hombre?", opciones: ["Quinto", "Sexto", "Séptimo"], correcta: 1, cat: "Pentateuco" },
+    { texto: "¿Cómo se llamaba el jardín donde habitaban Adán y Eva?", opciones: ["Sión", "Edén", "Canaán"], correcta: 1, cat: "Pentateuco" },
+    { texto: "¿Quién fue el primer hijo de Adán y Eva?", opciones: ["Abel", "Set", "Caín"], correcta: 2, cat: "Pentateuco" },
+    { texto: "¿Cuántos años llovió durante el diluvio?", opciones: ["40 días y 40 noches", "7 días", "100 días"], correcta: 0, cat: "Pentateuco" },
+    { texto: "¿Cómo se llamaba el hijo de la promesa de Abraham?", opciones: ["Ismael", "Isaac", "Jacob"], correcta: 1, cat: "Pentateuco" },
+    { texto: "¿Qué señal puso Dios para prometer que no habría otro diluvio?", opciones: ["Una nube", "El arco iris", "Un rayo"], correcta: 1, cat: "Pentateuco" },
+    { texto: "¿Por cuánto vendió Esaú su primogenitura?", opciones: ["Un campo", "Un guisado de lentejas", "Plata"], correcta: 1, cat: "Pentateuco" },
+    { texto: "¿Cuántos hijos tuvo Jacob?", opciones: ["7", "10", "12"], correcta: 2, cat: "Pentateuco" },
+    { texto: "¿Qué hijo de Jacob fue vendido por sus hermanos?", opciones: ["Benjamín", "José", "Judá"], correcta: 1, cat: "Pentateuco" },
+    { texto: "¿Desde qué planta le habló Dios a Moisés?", opciones: ["Una palmera", "Una zarza ardiendo", "Un olivo"], correcta: 1, cat: "Pentateuco" },
+    { texto: "¿Cuántas plagas envió Dios a Egipto?", opciones: ["7", "10", "12"], correcta: 1, cat: "Pentateuco" },
+    { texto: "¿Cuál fue la última plaga?", opciones: ["Langostas", "Tinieblas", "Muerte de primogénitos"], correcta: 2, cat: "Pentateuco" },
+    { texto: "¿Qué mar cruzó el pueblo de Israel a pie enjuto?", opciones: ["Mar Muerto", "Mar Rojo", "Mar de Galilea"], correcta: 1, cat: "Pentateuco" },
+    { texto: "¿Cómo se alimentaba Israel en el desierto?", opciones: ["Con maná", "Con peces", "Con trigo"], correcta: 0, cat: "Pentateuco" },
+    { texto: "¿Dónde recibió Moisés los diez mandamientos?", opciones: ["Monte Nebo", "Monte Sinaí", "Monte Carmelo"], correcta: 1, cat: "Pentateuco" },
+    { texto: "¿Qué animal de oro hizo Aarón mientras Moisés estaba en el monte?", opciones: ["Un buey", "Un becerro", "Un cordero"], correcta: 1, cat: "Pentateuco" },
+    { texto: "¿Quiénes fueron los dos espías que dieron un buen informe?", opciones: ["Josué y Caleb", "Nadab y Abiú", "Moisés y Aarón"], correcta: 0, cat: "Pentateuco" },
+    { texto: "¿Qué tribu no recibió heredad de tierra por ser sacerdotes?", opciones: ["Judá", "Leví", "Benjamín"], correcta: 1, cat: "Pentateuco" },
+    { texto: "¿Qué significaba el nombre Moisés?", opciones: ["El ungido", "Sacado de las aguas", "Fuerte"], correcta: 1, cat: "Pentateuco" },
+    { texto: "¿De qué material era el arca del pacto?", opciones: ["Oro puro", "Madera de acacia", "Cedro"], correcta: 1, cat: "Pentateuco" },
+    { texto: "¿Cuántas veces al año entraba el sumo sacerdote al lugar santísimo?", opciones: ["Cada mes", "Una vez al año", "Siete veces"], correcta: 1, cat: "Pentateuco" },
+    { texto: "¿Cómo se llamó la mujer de Moisés?", opciones: ["Séfora", "Jocabed", "Miriám"], correcta: 0, cat: "Pentateuco" },
+    { texto: "¿Qué libro trata principalmente de las leyes de santidad?", opciones: ["Éxodo", "Levítico", "Números"], correcta: 1, cat: "Pentateuco" },
+    { texto: "¿Qué edad tenía Moisés al morir?", opciones: ["80 años", "100 años", "120 años"], correcta: 2, cat: "Pentateuco" },
+    { texto: "¿Quién fue el padre de Abraham?", opciones: ["Taré", "Nacor", "Harán"], correcta: 0, cat: "Pentateuco" },
+
+    // --- HISTÓRICOS (26-50) ---
+    { texto: "¿Quién fue el sucesor de Moisés?", opciones: ["Caleb", "Aarón", "Josué"], correcta: 2, cat: "Históricos" },
+    { texto: "¿Qué muros cayeron al séptimo día?", opciones: ["Gabaón", "Jericó", "Hai"], correcta: 1, cat: "Históricos" },
+    { texto: "¿Quién fue la mujer que ayudó a los espías en Jericó?", opciones: ["Rahab", "Dalila", "Rut"], correcta: 0, cat: "Históricos" },
+    { texto: "¿Qué juez tenía una fuerza extraordinaria en su cabello?", opciones: ["Gedeón", "Sansón", "Jefté"], correcta: 1, cat: "Históricos" },
+    { texto: "¿Cómo se llamaba la suegra de Rut?", opciones: ["Orfa", "Noemí", "Ana"], correcta: 1, cat: "Históricos" },
+    { texto: "¿Quién fue el primer rey de Israel?", opciones: ["David", "Saúl", "Salomón"], correcta: 2, cat: "Históricos" },
+    { texto: "¿A qué gigante venció David con una honda?", opciones: ["Goliat", "Og", "Sihón"], correcta: 0, cat: "Históricos" },
+    { texto: "¿Quién construyó el primer templo en Jerusalén?", opciones: ["David", "Salomón", "Ezequías"], correcta: 1, cat: "Históricos" },
+    { texto: "¿Qué profeta hizo descender fuego del cielo?", opciones: ["Eliseo", "Elías", "Isaías"], correcta: 1, cat: "Históricos" },
+    { texto: "¿A qué ciudad fue llevado cautivo Judá?", opciones: ["Nínive", "Babilonia", "Egipto"], correcta: 1, cat: "Históricos" },
+    { texto: "¿Quién fue la reina que salvó a los judíos del exterminio?", opciones: ["Vasti", "Ester", "Rut"], correcta: 1, cat: "Históricos" },
+    { texto: "¿Quién reconstruyó los muros de Jerusalén?", opciones: ["Esdras", "Nehemías", "Zorobabel"], correcta: 1, cat: "Históricos" },
+    { texto: "¿Cómo se llamaba el hijo de David que se rebeló contra él?", opciones: ["Salomón", "Absalón", "Adonías"], correcta: 1, cat: "Históricos" },
+    { texto: "¿Qué mujer juez lideró a Israel contra Sísera?", opciones: ["Débora", "Jael", "Rut"], correcta: 0, cat: "Históricos" },
+    { texto: "¿Qué pidió Salomón a Dios?", opciones: ["Riquezas", "Sabiduría", "Larga vida"], correcta: 1, cat: "Históricos" },
+    { texto: "¿Quién fue el profeta que ungió a Saúl y David?", opciones: ["Natán", "Samuel", "Elías"], correcta: 1, cat: "Históricos" },
+    { texto: "¿Cómo se llamaba la mujer de Urías que David tomó?", opciones: ["Abigail", "Betsabé", "Mical"], correcta: 1, cat: "Históricos" },
+    { texto: "¿Qué rey de Judá destruyó los ídolos a los 8 años?", opciones: ["Josías", "Joás", "Manasés"], correcta: 0, cat: "Históricos" },
+    { texto: "¿Quién sucedió a Elías?", opciones: ["Giezi", "Eliseo", "Abdías"], correcta: 1, cat: "Históricos" },
+    { texto: "¿Cuál fue el pecado de Acán en Jericó?", opciones: ["Huir", "Tomar del anatema", "Mentir"], correcta: 1, cat: "Históricos" },
+    { texto: "¿En qué libro se narra la historia de los 300 de Gedeón?", opciones: ["Josué", "Jueces", "Crónicas"], correcta: 1, cat: "Históricos" },
+    { texto: "¿Qué rey persa permitió el regreso de los judíos?", opciones: ["Ciro", "Darío", "Artajerjes"], correcta: 0, cat: "Históricos" },
+    { texto: "¿Cómo se llamaba la madre de Samuel?", opciones: ["Penina", "Ana", "Isabel"], correcta: 1, cat: "Históricos" },
+    { texto: "¿Quién fue el rey que vio la escritura en la pared?", opciones: ["Belsasar", "Nabucodonosor", "Darío"], correcta: 0, cat: "Históricos" },
+    { texto: "¿De qué tribu era el rey David?", opciones: ["Benjamín", "Judá", "Leví"], correcta: 1, cat: "Históricos" },
+
+    // --- POÉTICOS (51-75) ---
+    { texto: "¿Quién escribió la mayoría de los Salmos?", opciones: ["Asaf", "David", "Salomón"], correcta: 1, cat: "Poéticos" },
+    { texto: "¿Cuál es el libro que trata sobre el sufrimiento humano?", opciones: ["Job", "Salmos", "Rut"], correcta: 0, cat: "Poéticos" },
+    { texto: "¿Qué libro dice 'Vanidad de vanidades, todo es vanidad'?", opciones: ["Eclesiastés", "Proverbios", "Cantar de los Cantares"], correcta: 0, cat: "Poéticos" },
+    { texto: "¿Qué libro es un poema de amor?", opciones: ["Salmos", "Cantar de los Cantares", "Job"], correcta: 1, cat: "Poéticos" },
+    { texto: "¿Cuál es el salmo del Buen Pastor?", opciones: ["Salmo 1", "Salmo 23", "Salmo 91"], correcta: 1, cat: "Poéticos" },
+    { texto: "¿Cuál es el salmo más largo?", opciones: ["Salmo 117", "Salmo 119", "Salmo 150"], correcta: 1, cat: "Poéticos" },
+    { texto: "¿Cómo se llama el principio de la sabiduría?", opciones: ["La prudencia", "El temor de Jehová", "El estudio"], correcta: 1, cat: "Poéticos" },
+    { texto: "¿Qué libro termina describiendo a la mujer virtuosa?", opciones: ["Eclesiastés", "Proverbios", "Ester"], correcta: 1, cat: "Poéticos" },
+    { texto: "¿En qué libro Job es el protagonista?", opciones: ["Job", "Salmos", "Jonás"], correcta: 0, cat: "Poéticos" },
+    { texto: "¿Cómo comienza el Salmo 1?", opciones: ["Jehová es mi luz", "Bienaventurado el varón", "Dios mío, Dios mío"], correcta: 1, cat: "Poéticos" },
+    { texto: "¿Quién escribió Eclesiastés según la tradición?", opciones: ["David", "Salomón", "Esdras"], correcta: 1, cat: "Poéticos" },
+    { texto: "¿Cuál es el salmo más corto?", opciones: ["Salmo 117", "Salmo 118", "Salmo 119"], correcta: 0, cat: "Poéticos" },
+    { texto: "¿Qué animal menciona Job como imponente?", opciones: ["El elefante", "El Leviatán", "La ballena"], correcta: 1, cat: "Poéticos" },
+    { texto: "¿A quién se atribuyen los Proverbios?", opciones: ["A los sacerdotes", "A Salomón", "A David"], correcta: 1, cat: "Poéticos" },
+    { texto: "¿Cuántos salmos hay?", opciones: ["120", "150", "160"], correcta: 1, cat: "Poéticos" },
+    { texto: "¿Qué dice el Salmo 91 sobre el Altísimo?", opciones: ["Es una torre", "Es mi refugio", "Es un guerrero"], correcta: 1, cat: "Poéticos" },
+    { texto: "¿Qué libro dice 'Todo tiene su tiempo'?", opciones: ["Proverbios", "Eclesiastés", "Salmos"], correcta: 1, cat: "Poéticos" },
+    { texto: "¿Qué salmo es de arrepentimiento de David?", opciones: ["Salmo 23", "Salmo 51", "Salmo 100"], correcta: 1, cat: "Poéticos" },
+    { texto: "¿Qué significa 'Selah'?", opciones: ["Final", "Pausa/Meditación", "Amén"], correcta: 1, cat: "Poéticos" },
+    { texto: "¿Cuál es el último salmo?", opciones: ["Salmo 149", "Salmo 150", "Salmo 151"], correcta: 1, cat: "Poéticos" },
+    { texto: "¿De qué trata Cantar de los Cantares?", opciones: ["De la ley", "Del amor", "De la guerra"], correcta: 1, cat: "Poéticos" },
+    { texto: "¿Cómo describe Job a sus amigos?", opciones: ["Consoladores molestos", "Sabios", "Leales"], correcta: 0, cat: "Poéticos" },
+    { texto: "¿Qué dice el Salmo 119:105 que es la Palabra?", opciones: ["Una espada", "Lámpara a mis pies", "Agua viva"], correcta: 1, cat: "Poéticos" },
+    { texto: "¿En qué libro se habla del Behemot?", opciones: ["Salmos", "Job", "Génesis"], correcta: 1, cat: "Poéticos" },
+    { texto: "¿Quién escribió el Salmo 90?", opciones: ["David", "Moisés", "Salomón"], correcta: 1, cat: "Poéticos" },
+
+    // --- PROFETAS (76-100) ---
+    { texto: "¿Quién fue tragado por un gran pez?", opciones: ["Daniel", "Jonás", "Ezequiel"], correcta: 1, cat: "Profetas" },
+    { texto: "¿Quién fue echado al foso de los leones?", opciones: ["Jeremías", "Daniel", "Amós"], correcta: 1, cat: "Profetas" },
+    { texto: "¿Qué profeta vio un valle de huesos secos?", opciones: ["Isaías", "Ezequiel", "Oseas"], correcta: 1, cat: "Profetas" },
+    { texto: "¿Quién es el profeta que profetizó el nacimiento virginal?", opciones: ["Jeremías", "Isaías", "Miqueas"], correcta: 1, cat: "Profetas" },
+    { texto: "¿A qué ciudad fue enviado Jonás?", opciones: ["Tarsis", "Nínive", "Babilonia"], correcta: 1, cat: "Profetas" },
+    { texto: "¿Cuál es el profeta conocido como 'el profeta llorón'?", opciones: ["Daniel", "Jeremías", "Ezequiel"], correcta: 1, cat: "Profetas" },
+    { texto: "¿Quién fue el profeta que vio carbón encendido tocar sus labios?", opciones: ["Isaías", "Jeremías", "Amós"], correcta: 0, cat: "Profetas" },
+    { texto: "¿Qué profeta fue contemporáneo de Daniel en Babilonia?", opciones: ["Isaías", "Ezequiel", "Joel"], correcta: 1, cat: "Profetas" },
+    { texto: "¿A qué profeta se le ordenó casarse con Gomer?", opciones: ["Oseas", "Amós", "Miqueas"], correcta: 0, cat: "Profetas" },
+    { texto: "¿Quién interpretó el sueño de la gran estatua?", opciones: ["Jeremías", "Daniel", "Baruc"], correcta: 1, cat: "Profetas" },
+    { texto: "¿Cuál es el libro más corto de los profetas?", opciones: ["Jonás", "Abdías", "Joel"], correcta: 1, cat: "Profetas" },
+    { texto: "¿Qué profeta dijo: 'Heme aquí, envíame a mí'?", opciones: ["Moisés", "Isaías", "Samuel"], correcta: 1, cat: "Profetas" },
+    { texto: "¿Quién profetizó que el Mesías nacería en Belén?", opciones: ["Isaías", "Miqueas", "Malaquías"], correcta: 1, cat: "Profetas" },
+    { texto: "¿Qué profeta vio cuatro seres vivientes?", opciones: ["Daniel", "Ezequiel", "Zacarías"], correcta: 1, cat: "Profetas" },
+    { texto: "¿Quién fue echado en una cisterna?", opciones: ["Daniel", "Jeremías", "Ezequiel"], correcta: 1, cat: "Profetas" },
+    { texto: "¿Cuál es el último libro del Antiguo Testamento?", opciones: ["Zacarías", "Malaquías", "Sofonías"], correcta: 1, cat: "Profetas" },
+    { texto: "¿Qué profeta habló de las setenta semanas?", opciones: ["Jeremías", "Daniel", "Isaías"], correcta: 1, cat: "Profetas" },
+    { texto: "¿Quién escribió Lamentaciones?", opciones: ["Esdras", "Jeremías", "Isaías"], correcta: 1, cat: "Profetas" },
+    { texto: "¿A qué profeta se le mostró una plomada de albañil?", opciones: ["Amós", "Zacarías", "Hageo"], correcta: 0, cat: "Profetas" },
+    { texto: "¿Qué profeta profetizó sobre el Espíritu en Pentecostés?", opciones: ["Joel", "Malaquías", "Miqueas"], correcta: 0, cat: "Profetas" },
+    { texto: "¿Quién vio una visión de caballos de colores?", opciones: ["Ezequiel", "Zacarías", "Daniel"], correcta: 1, cat: "Profetas" },
+    { texto: "¿Qué profeta instó a reconstruir el templo tras el exilio?", opciones: ["Hageo", "Nahúm", "Habacuc"], correcta: 0, cat: "Profetas" },
+    { texto: "¿Quién profetizó la caída de Nínive después de Jonás?", opciones: ["Nahúm", "Abdías", "Amós"], correcta: 0, cat: "Profetas" },
+    { texto: "¿Qué profeta preguntó '¿Hasta cuándo, oh Jehová'?", opciones: ["Miqueas", "Habacuc", "Sofonías"], correcta: 1, cat: "Profetas" },
+    { texto: "¿Quién anunció la llegada de Elías antes del día del Señor?", opciones: ["Zacarías", "M
